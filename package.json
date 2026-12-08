@@ -1,0 +1,18 @@
+{
+  "name": "folderpilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A safe, rules-based folder automation control room for Windows.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "selftest": "node test/selftest.js"
+  },
+  "dependencies": {
+    "chokidar": "^3.6.0",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

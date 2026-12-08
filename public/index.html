@@ -1,0 +1,757 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070B16" />
+  <title>FolderPilot - Autopilot Control Room</title>
+  <meta name="description" content="A safe, rules-based folder automation tool that only works inside folders you choose." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-blob bg-blob--cyan" aria-hidden="true"></div>
+  <div class="bg-blob bg-blob--violet" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <header class="mobile-bar">
+      <button class="icon-btn" id="btn-menu" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+      <div class="mobile-brand">
+        <span class="brand-mark small" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><defs><linearGradient id="g1m" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#8B5CF6"/></linearGradient></defs><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z" stroke="url(#g1m)" stroke-width="1.6"/><path d="M8 12h8m-3-3 3 3-3 3" stroke="url(#g1m)" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-name gradient-text">FolderPilot</span>
+      </div>
+      <div class="status-pill compact" id="mobile-status-pill" title="Autopilot status">
+        <span class="status-dot" id="mobile-status-dot"></span>
+        <span id="mobile-status-text">Paused</span>
+      </div>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+              <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#8B5CF6"/></linearGradient></defs>
+              <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z" stroke="url(#g1)" stroke-width="1.5"/>
+              <path d="M7.5 12.5h8m-2.8-2.8 2.8 2.8-2.8 2.8" stroke="url(#g1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name gradient-text">FolderPilot</div>
+            <div class="brand-tag">Autopilot Control Room</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-status">
+        <div class="status-pill" id="status-pill">
+          <span class="radar-wrap" aria-hidden="true">
+            <span class="radar-ring"></span>
+            <span class="status-dot" id="status-dot"></span>
+          </span>
+          <div class="status-copy">
+            <span class="status-label" id="status-text">Autopilot OFF</span>
+            <span class="status-sub" id="status-sub">Add a folder to begin</span>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-toggle-pause">
+          <span class="btn-icon" aria-hidden="true" id="pause-btn-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="5" width="3" height="14" rx="1"/><rect x="13" y="5" width="3" height="14" rx="1"/></svg>
+          </span>
+          <span id="pause-btn-text">Pause Autopilot</span>
+        </button>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg></span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="rules">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h10M4 12h10M4 17h6" stroke-linecap="round"/><circle cx="18" cy="7" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="m14 17 2 2 4-5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-label">Rules</span>
+          <span class="nav-count" id="nav-rules-count">0</span>
+        </button>
+        <button class="nav-item" data-page="folders">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z"/><path d="M8 12.5h3m-1.5-1.5v3" stroke-linecap="round"/></svg></span>
+          <span class="nav-label">Watched Folders</span>
+          <span class="nav-count" id="nav-folders-count">0</span>
+        </button>
+        <button class="nav-item" data-page="log">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/><circle cx="18" cy="18" r="2.5"/></svg></span>
+          <span class="nav-label">Activity Log</span>
+        </button>
+        <button class="nav-item" data-page="demo">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3 8 7l-4 1 4 1 1 4 1-4 4-1-4-1-1-4Z"/><path d="M17 13l-.7 2.8L13.5 16.5l2.8.7.7 2.8.7-2.8 2.8-.7-2.8-.7-.7-2.8Z"/><path d="M6 15l-.5 2L3.5 17.5 5.5 18l.5 2 .5-2 2-.5-2-.5-.5-2Z"/></svg></span>
+          <span class="nav-label">Demo Lab</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="safety-note">
+          <span class="safety-note-icon" aria-hidden="true">ðŸ”’</span>
+          <div>
+            <div class="safety-note-title">Local &amp; scoped</div>
+            <div class="safety-note-text">Only the folders you add. Nothing else.</div>
+          </div>
+        </div>
+        <label class="toggle-row small">
+          <span class="toggle-row-label">Action sounds</span>
+          <span class="switch">
+            <input type="checkbox" id="sound-toggle" />
+            <span class="switch-slider"></span>
+          </span>
+        </label>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+      <!-- DASHBOARD PAGE -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-header page-header--hero">
+          <div class="page-header-brand">
+            <div class="hero-logo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+                <defs><linearGradient id="gHero" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#8B5CF6"/></linearGradient></defs>
+                <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z" stroke="url(#gHero)" stroke-width="1.5"/>
+                <path d="M8 12h7m-2.6-2.6L15 12l-2.6 2.6" stroke="url(#gHero)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <p class="eyebrow">Autopilot Control Room</p>
+              <h1 class="page-title"><span class="gradient-text">FolderPilot</span> <span class="page-title-sub">Dashboard</span></h1>
+              <p class="page-sub">Your files, organized automatically — only inside the folders you choose.</p>
+            </div>
+          </div>
+          <div class="page-header-actions hero-actions">
+            <div class="status-pill top-status-pill" id="top-status-pill">
+              <span class="radar-wrap" aria-hidden="true">
+                <span class="radar-ring"></span>
+                <span class="status-dot" id="top-status-dot"></span>
+              </span>
+              <div class="status-copy">
+                <span class="status-label" id="top-status-text">Paused</span>
+                <span class="status-sub" id="top-status-sub">Checking status...</span>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="btn-top-pause">
+              <span class="btn-icon" aria-hidden="true" id="top-pause-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>
+              </span>
+              <span id="top-pause-text">Resume Autopilot</span>
+            </button>
+            <button class="btn btn-ghost" id="btn-refresh-dashboard" title="Refresh">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 1-2.34-5.66L20 9"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="onboarding card" id="onboarding-card">
+          <div class="onboarding-glow" aria-hidden="true"></div>
+          <div class="onboarding-inner">
+            <div class="onboarding-copy">
+              <p class="eyebrow">Welcome aboard</p>
+              <h2 class="onboarding-title">Your files, on autopilot.</h2>
+              <p class="onboarding-text">FolderPilot watches only the folders you pick and tidies new files using your rules. It never touches anything else on your computer, and it never deletes files.</p>
+              <div class="onboarding-steps">
+                <div class="step">
+                  <div class="step-num">1</div>
+                  <div>
+                    <div class="step-title">Add one folder</div>
+                    <div class="step-text">For example your Downloads folder. You confirm it first.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num">2</div>
+                  <div>
+                    <div class="step-title">Add a rule</div>
+                    <div class="step-text">Like â€œPDF invoices go to Bills/{year}â€.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num">3</div>
+                  <div>
+                    <div class="step-title">Relax</div>
+                    <div class="step-text">New files get organized automatically. You can undo any move.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="onboarding-actions">
+                <button class="btn btn-primary" id="btn-onboarding-add-folder">Add a folder</button>
+                <button class="btn btn-ghost" id="btn-onboarding-demo">Try the Demo Lab</button>
+                <button class="btn btn-ghost subtle" id="btn-onboarding-dismiss">Dismiss</button>
+              </div>
+            </div>
+            <div class="onboarding-visual" aria-hidden="true">
+              <div class="orbit">
+                <div class="orbit-ring orbit-ring--1"></div>
+                <div class="orbit-ring orbit-ring--2"></div>
+                <div class="orbit-core">
+                  <svg viewBox="0 0 24 24" width="34" height="34" fill="none"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#8B5CF6"/></linearGradient></defs><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z" stroke="url(#g2)" stroke-width="1.4"/></svg>
+                </div>
+                <div class="orbit-file orbit-file--a">ðŸ“„</div>
+                <div class="orbit-file orbit-file--b">ðŸ–¼ï¸</div>
+                <div class="orbit-file orbit-file--c">ðŸ“¦</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card card">
+            <div class="stat-top">
+              <span class="stat-label">Files organized today</span>
+              <span class="stat-icon stat-icon--cyan" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 10-12h-7z" stroke-linejoin="round"/></svg></span>
+            </div>
+            <div class="stat-value gradient-text" id="stat-today">0</div>
+            <div class="stat-foot">moved or copied safely</div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-top">
+              <span class="stat-label">Total organized</span>
+              <span class="stat-icon stat-icon--violet" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z"/><path d="m9 12 2 2 4-5" stroke-linecap="round"/></svg></span>
+            </div>
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-foot">all-time successes</div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-top">
+              <span class="stat-label">Active rules</span>
+              <span class="stat-icon stat-icon--green" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M4 12h10M4 17h6" stroke-linecap="round"/><path d="m14 17 2 2 4-5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+            <div class="stat-value" id="stat-rules">0</div>
+            <div class="stat-foot">ready to match files</div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-top">
+              <span class="stat-label">Folders watched</span>
+              <span class="stat-icon stat-icon--amber" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></span>
+            </div>
+            <div class="stat-value" id="stat-folders">0</div>
+            <div class="stat-foot">your approved scope</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Organized by category</h2>
+                <p class="card-sub">What kinds of files FolderPilot has handled.</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart-canvas-wrap">
+                <canvas id="category-chart" width="320" height="320" aria-label="Doughnut chart of organized files by category" role="img"></canvas>
+                <div class="chart-center">
+                  <div class="chart-center-value" id="chart-total">0</div>
+                  <div class="chart-center-label">files</div>
+                </div>
+              </div>
+              <div class="chart-legend" id="chart-legend"></div>
+            </div>
+          </div>
+
+          <div class="card feed-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Live Feed</h2>
+                <p class="card-sub">New actions appear here in real time.</p>
+              </div>
+              <div class="feed-live-indicator">
+                <span class="feed-live-dot" aria-hidden="true"></span>
+                <span id="feed-live-text">Live</span>
+              </div>
+            </div>
+            <div class="feed-list" id="feed-list" aria-live="polite">
+              <div class="empty-state" id="feed-empty">
+                <div class="empty-icon">ðŸ“¡</div>
+                <div class="empty-title">No activity yet</div>
+                <div class="empty-text">When FolderPilot moves or renames a file, you'll see it here instantly.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RULES PAGE -->
+      <section class="page" id="page-rules">
+        <div class="page-header">
+          <div class="section-heading">
+            <div class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="url(#gHero)" stroke-width="1.7"><path d="M4 7h10M4 12h10M4 17h6" stroke-linecap="round"/><path d="m14 17 2 2 4-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <p class="eyebrow">Automation rules</p>
+              <h1 class="page-title">Rules</h1>
+              <p class="page-sub">Rules run in order. The first matching rule wins for each new file.</p>
+            </div>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn btn-ghost" id="btn-add-presets">Preset rules</button>
+            <button class="btn btn-primary" id="btn-new-rule">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>New rule</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card subtle-card info-banner">
+          <div class="info-banner-icon" aria-hidden="true">ðŸ’¡</div>
+          <div class="info-banner-text">
+            <strong>Tip:</strong> Destinations are relative to the watched folder (like <code>Bills/{year}</code>). FolderPilot never moves files outside the folder you chose.
+          </div>
+        </div>
+
+        <div class="rules-list" id="rules-list"></div>
+        <div class="empty-state card" id="rules-empty">
+          <div class="empty-icon">âš¡</div>
+          <div class="empty-title">No rules yet</div>
+          <div class="empty-text">Add a preset pack or create your own rule. A good first rule: move PDFs with â€œinvoiceâ€ in the name to <code>Bills/{year}</code>.</div>
+          <div class="empty-actions">
+            <button class="btn btn-primary" id="btn-empty-add-rule">Create a rule</button>
+            <button class="btn btn-ghost" id="btn-empty-presets">Add presets</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- WATCHED FOLDERS PAGE -->
+      <section class="page" id="page-folders">
+        <div class="page-header">
+          <div class="section-heading">
+            <div class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#22D3EE" stroke-width="1.7"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z"/><path d="M8 12.5h3m-1.5-1.5v3" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <p class="eyebrow">Your approved scope</p>
+              <h1 class="page-title">Watched Folders</h1>
+              <p class="page-sub">FolderPilot starts with no folders. It only works inside folders you add here.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card add-folder-card">
+          <div class="card-header add-folder-header">
+            <div class="section-heading">
+              <div class="section-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><defs><linearGradient id="gFold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#8B5CF6"/></linearGradient></defs><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z" stroke="url(#gFold)" stroke-width="1.6"/><path d="M12 10v5m-2.5-2.5h5" stroke="url(#gFold)" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <p class="eyebrow">Choose a safe scope</p>
+                <h2 class="card-title">Add a folder to watch</h2>
+                <p class="card-sub">FolderPilot only works inside folders you choose. Nothing else on your computer is touched.</p>
+              </div>
+            </div>
+          </div>
+          <div class="add-folder-row">
+            <label class="field grow" for="folder-path-input">
+              <span class="field-label">Full folder path</span>
+              <div class="input-shell">
+                <span class="input-shell-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z"/></svg>
+                </span>
+                <input type="text" class="input input-lg mono has-left-icon has-right-icon" id="folder-path-input" placeholder="C:\Users\YourName\Downloads" autocomplete="off" spellcheck="false" />
+                <span class="input-shell-status" id="folder-path-status" aria-hidden="true"></span>
+              </div>
+            </label>
+            <button class="btn btn-primary btn-lg add-folder-btn" id="btn-add-folder">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Add Folder</span>
+            </button>
+          </div>
+          <div class="field-validation" id="folder-path-validation" aria-live="polite"></div>
+          <div class="helper-row">
+            <button type="button" class="helper-link" id="btn-use-downloads">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 19h14"/></svg>
+              <span>Use my Downloads folder</span>
+            </button>
+            <span class="helper-sep" aria-hidden="true">•</span>
+            <button type="button" class="helper-link" id="btn-how-path">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.8 2.8 0 0 1 5.1 1.5c0 1.8-1.8 2.2-2.3 3.5"/><circle cx="12" cy="16.5" r=".7" fill="currentColor" stroke="none"/></svg>
+              <span>How to copy a folder path</span>
+            </button>
+          </div>
+          <p class="field-hint add-folder-hint">You’ll be asked to confirm before the folder is added. Protected locations (like <code>C:\Windows</code> or your whole user folder) are refused.</p>
+        </div>
+
+        <div class="folders-grid" id="folders-list"></div>
+        <div class="empty-state card" id="folders-empty">
+          <div class="empty-icon">ðŸ“</div>
+          <div class="empty-title">No folders watched</div>
+          <div class="empty-text">FolderPilot is doing nothing right now. Add one folder to give it a safe place to work.</div>
+        </div>
+      </section>
+
+      <!-- ACTIVITY LOG PAGE -->
+      <section class="page" id="page-log">
+        <div class="page-header">
+          <div class="section-heading">
+            <div class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#A78BFA" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/><circle cx="18" cy="18" r="2.5"/></svg>
+            </div>
+            <div>
+              <p class="eyebrow">History</p>
+              <h1 class="page-title">Activity Log</h1>
+              <p class="page-sub">Every action is recorded here. Successful moves/renames can be undone.</p>
+            </div>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn btn-ghost" id="btn-download-csv">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 19h14"/></svg>
+              <span>Download CSV</span>
+            </button>
+            <button class="btn btn-ghost danger-hover" id="btn-clear-log">Clear log</button>
+          </div>
+        </div>
+
+        <div class="card log-toolbar">
+          <label class="field search-field">
+            <span class="field-label">Search</span>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg></span>
+              <input type="text" class="input input-with-icon" id="log-search" placeholder="Search file, rule, or path... (press /)" autocomplete="off" />
+            </div>
+          </label>
+          <label class="field">
+            <span class="field-label">Rule</span>
+            <select class="input" id="log-filter-rule">
+              <option value="all">All rules</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Status</span>
+            <select class="input" id="log-filter-status">
+              <option value="all">All statuses</option>
+              <option value="success">Success</option>
+              <option value="failed">Failed</option>
+              <option value="blocked">Blocked</option>
+              <option value="undone">Undone</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-wrap">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>File</th>
+                  <th>Rule</th>
+                  <th>From</th>
+                  <th>To</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="log-table-body"></tbody>
+            </table>
+          </div>
+          <div class="empty-state compact" id="log-empty">
+            <div class="empty-icon">ðŸ“œ</div>
+            <div class="empty-title">No log entries</div>
+            <div class="empty-text">Actions will appear here as FolderPilot organizes files.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEMO LAB PAGE -->
+      <section class="page" id="page-demo">
+        <div class="page-header">
+          <div class="section-heading">
+            <div class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FBBF24" stroke-width="1.7"><path d="M9 3 8 7l-4 1 4 1 1 4 1-4 4-1-4-1-1-4Z"/><path d="M17 13l-.7 2.8L13.5 16.5l2.8.7.7 2.8.7-2.8 2.8-.7-2.8-.7-.7-2.8Z"/></svg>
+            </div>
+            <div>
+              <p class="eyebrow">Safe playground</p>
+              <h1 class="page-title">Demo Lab</h1>
+              <p class="page-sub">A self-contained demo inside this project. Perfect for showing FolderPilot live.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-grid">
+          <div class="card demo-card">
+            <div class="demo-card-icon" aria-hidden="true">ðŸ§ª</div>
+            <h2 class="card-title">1. Create demo folder</h2>
+            <p class="card-sub">Creates <code>demo-watch</code> inside this project, adds it as an allowed folder, and installs demo rules.</p>
+            <div class="demo-path" id="demo-path-display">demo-watch/ (inside the project)</div>
+            <button class="btn btn-primary" id="btn-demo-create">Create demo folder</button>
+          </div>
+          <div class="card demo-card">
+            <div class="demo-card-icon" aria-hidden="true">âœ¨</div>
+            <h2 class="card-title">2. Drop test files</h2>
+            <p class="card-sub">Creates 6 safe dummy files one per second so you can watch the feed react live.</p>
+            <div class="demo-files-preview">
+              <span class="demo-file-pill">invoice_001.pdf</span>
+              <span class="demo-file-pill">Screenshot_2026-12-05.png</span>
+              <span class="demo-file-pill">setup_installer.exe</span>
+              <span class="demo-file-pill">holiday_photo.jpg</span>
+              <span class="demo-file-pill">notes.zip</span>
+              <span class="demo-file-pill">movie_clip.mp4</span>
+            </div>
+            <button class="btn btn-primary" id="btn-demo-drop">Drop test files</button>
+          </div>
+          <div class="card demo-card">
+            <div class="demo-card-icon" aria-hidden="true">ðŸ§¹</div>
+            <h2 class="card-title">3. Clean demo</h2>
+            <p class="card-sub">Removes the contents of <code>demo-watch</code> only. The watched folder entry stays ready for another run.</p>
+            <p class="demo-note">Only the demo folder is cleaned. Your real folders are never touched.</p>
+            <button class="btn btn-ghost danger-hover" id="btn-demo-clean">Clean demo</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Demo activity</h2>
+              <p class="card-sub">Live status while test files are being created.</p>
+            </div>
+          </div>
+          <div class="demo-activity" id="demo-activity">
+            <div class="empty-state compact">
+              <div class="empty-icon">ðŸŽ¬</div>
+              <div class="empty-title">Ready for a demo</div>
+              <div class="empty-text">Click â€œCreate demo folderâ€, then â€œDrop test filesâ€.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Rule editor modal -->
+  <div class="modal" id="rule-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="rule-modal-backdrop"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="rule-modal-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow" id="rule-modal-eyebrow">Automation</p>
+          <h2 class="modal-title" id="rule-modal-title">New rule</h2>
+        </div>
+        <button class="icon-btn" id="rule-modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="rule-form" novalidate>
+          <input type="hidden" id="rule-id" />
+          <div class="form-grid">
+            <label class="field">
+              <span class="field-label">Rule name</span>
+              <input type="text" class="input" id="rule-name" placeholder="e.g. Invoices to Bills" maxlength="80" required />
+            </label>
+            <label class="field">
+              <span class="field-label">Applies to</span>
+              <select class="input" id="rule-folder">
+                <option value="all">All watched folders</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-header">
+              <h3>Conditions</h3>
+              <p>All conditions are combined with AND.</p>
+            </div>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field-label">Extensions (comma separated)</span>
+                <input type="text" class="input mono" id="rule-extensions" placeholder="pdf, docx, xlsx" />
+                <span class="field-hint">Leave empty to match any extension.</span>
+              </label>
+              <div class="field">
+                <span class="field-label">File name</span>
+                <div class="input-pair">
+                  <select class="input" id="rule-name-mode">
+                    <option value="none">Any name</option>
+                    <option value="contains">Contains</option>
+                    <option value="startsWith">Starts with</option>
+                    <option value="endsWith">Ends with</option>
+                  </select>
+                  <input type="text" class="input" id="rule-name-value" placeholder="text to match" />
+                </div>
+              </div>
+              <div class="field">
+                <span class="field-label">File size</span>
+                <div class="input-pair">
+                  <select class="input" id="rule-size-mode">
+                    <option value="none">Any size</option>
+                    <option value="bigger">Bigger than</option>
+                    <option value="smaller">Smaller than</option>
+                  </select>
+                  <div class="input-with-suffix">
+                    <input type="number" class="input" id="rule-size-mb" min="0" step="0.1" placeholder="10" />
+                    <span class="input-suffix">MB</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-header">
+              <h3>Action &amp; destination</h3>
+              <p>Destinations stay inside the watched folder. Use tokens like <code>{year}</code>, <code>{month}</code>, <code>{monthname}</code>, <code>{day}</code>, <code>{ext}</code>, <code>{date}</code>.</p>
+            </div>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field-label">Action</span>
+                <select class="input" id="rule-action">
+                  <option value="move">Move</option>
+                  <option value="copy">Copy</option>
+                  <option value="rename">Rename and move</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Destination (relative folder)</span>
+                <input type="text" class="input mono" id="rule-destination" placeholder="Bills/{year}" required />
+                <span class="field-hint">No <code>..</code>, no absolute paths, no drive letters.</span>
+              </label>
+              <label class="field" id="rename-pattern-field">
+                <span class="field-label">Rename pattern</span>
+                <input type="text" class="input mono" id="rule-rename-pattern" placeholder="{name}-{date}" />
+                <span class="field-hint">Tokens: <code>{name}</code>, <code>{date}</code>, <code>{counter}</code>. Extension is kept automatically.</span>
+              </label>
+            </div>
+            <div class="preview-box">
+              <div class="preview-box-label">Live preview</div>
+              <div class="preview-box-value mono" id="rule-preview">â€”</div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-header">
+              <h3>Test this rule</h3>
+              <p>Try a sample file name to see if it matches and where it would go.</p>
+            </div>
+            <div class="test-row">
+              <label class="field grow">
+                <span class="field-label">Sample file name</span>
+                <input type="text" class="input mono" id="rule-test-name" placeholder="invoice_001.pdf" />
+              </label>
+              <label class="field size-field">
+                <span class="field-label">Size (MB)</span>
+                <input type="number" class="input" id="rule-test-size" min="0" step="0.1" value="1" />
+              </label>
+              <button type="button" class="btn btn-ghost test-btn" id="btn-test-rule">Test rule</button>
+            </div>
+            <div class="test-result" id="rule-test-result" aria-live="polite"></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="rule-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="rule-modal-save">Save rule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm modal -->
+  <div class="modal" id="confirm-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="confirm-modal-backdrop"></div>
+    <div class="modal-panel modal-panel--sm" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow" id="confirm-modal-eyebrow">Confirm</p>
+          <h2 class="modal-title" id="confirm-modal-title">Are you sure?</h2>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-message" id="confirm-modal-message"></div>
+        <div class="confirm-detail mono" id="confirm-modal-detail"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="confirm-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="confirm-modal-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Run preview modal -->
+  <div class="modal" id="preview-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="preview-modal-backdrop"></div>
+    <div class="modal-panel modal-panel--lg" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Dry run</p>
+          <h2 class="modal-title" id="preview-modal-title">Preview changes</h2>
+          <p class="modal-sub" id="preview-modal-sub">Nothing has been moved yet. Review the plan, then confirm.</p>
+        </div>
+        <button class="icon-btn" id="preview-modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="preview-summary" id="preview-summary"></div>
+        <div class="table-wrap preview-table-wrap">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Matching rule</th>
+                <th>Action</th>
+                <th>Destination (inside watched folder)</th>
+              </tr>
+            </thead>
+            <tbody id="preview-table-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-state compact" id="preview-empty">
+          <div class="empty-icon">âœ…</div>
+          <div class="empty-title">Nothing to do</div>
+          <div class="empty-text">No matching files were found for this run.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="preview-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="preview-modal-run">Confirm and run</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- How to copy a folder path modal -->
+  <div class="modal" id="howto-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="howto-modal-backdrop"></div>
+    <div class="modal-panel modal-panel--sm" role="dialog" aria-modal="true" aria-labelledby="howto-modal-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Quick help</p>
+          <h2 class="modal-title" id="howto-modal-title">How to copy a folder path</h2>
+        </div>
+        <button class="icon-btn" id="howto-modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <ol class="howto-steps">
+          <li><span class="howto-num">1</span><span>Open the folder in <strong>File Explorer</strong>.</span></li>
+          <li><span class="howto-num">2</span><span>Click the <strong>address bar</strong> at the top (it shows the folder path).</span></li>
+          <li><span class="howto-num">3</span><span>Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to copy the path.</span></li>
+          <li><span class="howto-num">4</span><span>Click the box in FolderPilot and press <kbd>Ctrl</kbd> + <kbd>V</kbd> to paste it.</span></li>
+        </ol>
+        <p class="howto-note">Then press <strong>Add Folder</strong> and confirm. FolderPilot will only work inside that folder.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="howto-modal-ok">Got it</button>
+      </div>
+    </div>
+  </div>
+  <!-- Toasts -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="/script.js"></script>
+</body>
+</html>
